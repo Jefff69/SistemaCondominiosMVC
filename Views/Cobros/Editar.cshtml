@@ -1,0 +1,125 @@
+﻿
+@model SistemaCondominiosMVC.Models.EditarCobroViewModel
+
+@{
+    ViewBag.Title = "Modificar cobro";
+}
+
+<div class="container mt-4">
+
+    <h2>Modificar cobro</h2>
+    <p class="text-muted">
+        Modifique el periodo y los servicios correspondientes al cobro.
+    </p>
+
+    @using (Html.BeginForm("Editar", "Cobros", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.HiddenFor(m => m.IdCobro)
+        @Html.HiddenFor(m => m.IdCasa)
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="mb-3">
+                    <label class="form-label">Casa</label>
+                    <input type="text"
+                           class="form-control"
+                           value="@Model.NombreCasa"
+                           readonly />
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+                        @Html.LabelFor(m => m.Mes, "Mes", new { @class = "form-label" })
+
+                        @Html.DropDownListFor(
+                                 m => m.Mes,
+                                 new SelectList(Model.MesesDisponibles, "Key", "Value", Model.Mes),
+                                 "Seleccione un mes",
+                                 new { @class = "form-select" }
+                             )
+
+                        @Html.ValidationMessageFor(m => m.Mes, "", new { @class = "text-danger" })
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        @Html.LabelFor(m => m.Anno, "Año", new { @class = "form-label" })
+
+                        @Html.DropDownListFor(
+                                 m => m.Anno,
+                                 new SelectList(Model.AnnosDisponibles, Model.Anno),
+                                 "Seleccione un año",
+                                 new { @class = "form-select" }
+                             )
+
+                        @Html.ValidationMessageFor(m => m.Anno, "", new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <hr />
+
+                <h5>Servicios</h5>
+
+                <p class="text-muted">
+                    Seleccione los servicios que desea incluir en el cobro.
+                </p>
+
+                @foreach (var servicio in Model.Servicios)
+                {
+                    <div class="form-check mb-2">
+
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="ServiciosSeleccionados"
+                               value="@servicio.IdServicio"
+                               id="servicio_@servicio.IdServicio"
+                               @(servicio.Seleccionado ? "checked" : "") />
+
+                        <label class="form-check-label"
+                               for="servicio_@servicio.IdServicio">
+
+                            @servicio.Nombre -
+                            @servicio.Precio.ToString("C2")
+
+                        </label>
+
+                    </div>
+                }
+
+                <div class="text-danger">
+                    @Html.ValidationMessage("ServiciosSeleccionados")
+                </div>
+
+                <hr />
+
+                <div class="mb-3">
+                    <label class="form-label">Monto actual</label>
+
+                    <input type="text"
+                           class="form-control"
+                           value="@Model.Monto.ToString("N2")"
+                           readonly />
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        Guardar cambios
+                    </button>
+
+                    <a href="@Url.Action("Index", "Cobros")"
+                       class="btn btn-secondary">
+                        Regresar
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>

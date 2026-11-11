@@ -1,19 +1,173 @@
-﻿@* Recibe la lista de cobros enviada por CobrosController. *@
-@model IEnumerable<SistemaCondominiosMVC.Models.Cobro>
+﻿@model Tuple<IEnumerable<SistemaCondominiosMVC.Models.Cobro>, SistemaCondominiosMVC.Models.FiltroCobrosViewModel>
 
 @{
-    // Título de la página.
     ViewBag.Title = "Cobros";
+
+    var cobros = Model.Item1;
+    var filtros = Model.Item2;
+
+    bool esEmpleado = ViewBag.EsEmpleado != null
+        && (bool)ViewBag.EsEmpleado;
+}
+
+<!-- Mensaje de éxito -->
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Exito"]
+
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Cerrar">
+        </button>
+    </div>
+}
+
+<!-- Mensaje de error -->
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Cerrar">
+        </button>
+    </div>
 }
 
 <h2>Listado de Cobros</h2>
+
+<!-- Botón para crear cobros -->
+<div class="mb-3">
+    <a href="@Url.Action("Crear", "Cobros")"
+       class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Crear nuevo cobro
+    </a>
+</div>
 
 <p>
     Cobros registrados en el sistema de condominios.
 </p>
 
-@* Tabla para presentar los cobros y sus datos relacionados. *@
+
+<!-- Filtros exclusivos para empleados -->
+@if (esEmpleado)
+{
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-dark text-white">
+            <strong>Filtros de búsqueda</strong>
+        </div>
+
+        <div class="card-body">
+
+            @using (Html.BeginForm("Index", "Cobros", FormMethod.Get))
+            {
+                <div class="row">
+
+                    <!-- Propietario -->
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Propietario</label>
+
+                        @Html.DropDownList(
+                            "idPersona",
+                            new SelectList(
+                                filtros.Clientes,
+                                "IdPersona",
+                                "NombreCompleto",
+                                filtros.IdPersona
+                            ),
+                            "Todos los propietarios",
+                            new { @class = "form-select" }
+                        )
+                    </div>
+
+                    <!-- Mes -->
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Mes</label>
+
+                        @Html.DropDownList(
+                            "mes",
+                            new SelectList(
+                                filtros.MesesDisponibles,
+                                "Key",
+                                "Value",
+                                filtros.Mes
+                            ),
+                            "Todos los meses",
+                            new { @class = "form-select" }
+                        )
+                    </div>
+
+                    <!-- Año -->
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Año</label>
+
+                        @Html.DropDownList(
+                            "anno",
+                            new SelectList(
+                                filtros.AnnosDisponibles,
+                                filtros.Anno
+                            ),
+                            "Todos los años",
+                            new { @class = "form-select" }
+                        )
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Estado</label>
+
+                        @Html.DropDownList(
+                            "estado",
+                            new SelectList(
+                                new[]
+                                {
+                                    new SelectListItem
+                                    {
+                                        Text = "Pendiente",
+                                        Value = "Pendiente"
+                                    },
+                                    new SelectListItem
+                                    {
+                                        Text = "Pagado",
+                                        Value = "Pagado"
+                                    }
+                                },
+                                "Value",
+                                "Text",
+                                filtros.Estado
+                            ),
+                            "Todos los estados",
+                            new { @class = "form-select" }
+                        )
+                    </div>
+
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a href="@Url.Action("Index", "Cobros")"
+                       class="btn btn-secondary">
+                        Limpiar filtros
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Buscar
+                    </button>
+
+                </div>
+            }
+        </div>
+    </div>
+}
+
+
+<!-- Tabla de cobros -->
 <table class="table table-bordered table-striped">
+
     <thead>
         <tr>
             <th>ID</th>
@@ -24,12 +178,14 @@
             <th>Monto</th>
             <th>Estado</th>
             <th>Fecha de pago</th>
+            <th>Acciones</th>
         </tr>
     </thead>
 
     <tbody>
-        @* Creamos una fila para cada cobro recibido. *@
-        @foreach (var cobro in Model)
+
+
+        @foreach (var cobro in cobros)
         {
             <tr>
                 <td>@cobro.IdCobro</td>
@@ -42,7 +198,6 @@
                     @cobro.ApellidoPropietario
                 </td>
 
-                @* Mostramos el monto con formato de moneda costarricense. *@
                 <td>
                     @cobro.Monto.ToString(
                         "C2",
@@ -52,13 +207,71 @@
 
                 <td>@cobro.Estado</td>
 
-                @* Si no hay fecha de pago, indicamos que no está registrada. *@
                 <td>
                     @(cobro.FechaPagada.HasValue
-                        ? cobro.FechaPagada.Value.ToString("dd/MM/yyyy")
-                        : "Sin pagar")
+                ? cobro.FechaPagada.Value.ToString("dd/MM/yyyy")
+                : "Sin pagar")
+                </td>
+
+                <!-- Nueva columna de acciones -->
+
+
+                <td>
+                    @if (esEmpleado && cobro.Estado == "Pendiente")
+                    {
+                        <a href="@Url.Action("Editar", "Cobros",
+            new { id = cobro.IdCobro })"
+                           class="btn btn-warning btn-sm">
+                            Editar
+                        </a>
+
+                        using (Html.BeginForm(
+                            "Eliminar",
+                            "Cobros",
+                            new { id = cobro.IdCobro },
+                            FormMethod.Post,
+                            new { style = "display:inline;" }))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="return confirm('¿Está seguro de que desea eliminar este cobro?');">
+                                Eliminar
+                            </button>
+                        }
+
+                        using (Html.BeginForm(
+                            "Pagar",
+                            "Cobros",
+                            new { id = cobro.IdCobro },
+                            FormMethod.Post,
+                            new { style = "display:inline;" }))
+                        {
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-success btn-sm"
+                                    onclick="return confirm('¿Confirma que desea registrar el pago de este cobro?');">
+                                Pagar
+                            </button>
+                        }
+                    }
+                </td>
+
+
+            </tr>
+        }
+
+
+        @if (!cobros.Any())
+        {
+            <tr>
+                <td colspan="8" class="text-center">
+                    No se encontraron cobros.
                 </td>
             </tr>
         }
+
     </tbody>
 </table>

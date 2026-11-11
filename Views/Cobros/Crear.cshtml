@@ -1,0 +1,219 @@
+﻿
+@model SistemaCondominiosMVC.Models.CrearCobroViewModel
+
+@{
+    ViewBag.Title = "Crear cobro";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h4 class="mb-0">Crear cobro de mensualidad</h4>
+        </div>
+
+        <div class="card-body">
+
+            @using (Html.BeginForm("Crear", "Cobros", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                @Html.ValidationSummary(
+                    true,
+                    "",
+                    new { @class = "text-danger mb-3" })
+
+
+
+                <!-- Cliente -->
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.IdPersona, "Cliente",
+                        new { @class = "form-label fw-bold" })
+
+                    <select id="IdPersona"
+                            name="IdPersona"
+                            class="form-select">
+
+                        <option value="">Seleccione un cliente</option>
+
+                        @foreach (var cliente in Model.Clientes)
+                        {
+                            <option value="@cliente.IdPersona">
+                                @cliente.Nombre @cliente.Apellido
+                            </option>
+                        }
+
+                    </select>
+
+                    @Html.ValidationMessageFor(
+                        m => m.IdPersona, "", new { @class = "text-danger" })
+                </div>
+
+
+
+
+                <!-- Casa -->
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.IdCasa, "Casa",
+                        new { @class = "form-label fw-bold" })
+
+                    @Html.DropDownListFor(
+                        m => m.IdCasa,
+                        new SelectList(Model.Casas, "IdCasa", "NombreCasa"),
+                        "Seleccione una casa",
+                        new { @class = "form-select", id = "IdCasa" })
+
+                    @Html.ValidationMessageFor(
+                        m => m.IdCasa, "", new { @class = "text-danger" })
+                </div>
+
+
+
+
+
+                <!-- Año -->
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Anno, "Año",
+                        new { @class = "form-label fw-bold" })
+
+                    @Html.DropDownListFor(
+                        m => m.Anno,
+                        new SelectList(Model.AnnosDisponibles),
+                        "Seleccione un año",
+                        new { @class = "form-select" })
+
+                    @Html.ValidationMessageFor(
+                        m => m.Anno,
+                        "",
+                        new { @class = "text-danger" })
+                </div>
+
+                <!-- Mes -->
+                <div class="mb-3">
+                    @Html.LabelFor(m => m.Mes, "Mes",
+                        new { @class = "form-label fw-bold" })
+
+                    @Html.DropDownListFor(
+                        m => m.Mes,
+                        new SelectList(
+                            Model.MesesDisponibles,
+                            "Key",
+                            "Value"),
+                        "Seleccione un mes",
+                        new { @class = "form-select" })
+
+                    @Html.ValidationMessageFor(
+                        m => m.Mes,
+                        "",
+                        new { @class = "text-danger" })
+                </div>
+
+                <!-- Servicios -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        Servicios disponibles
+                    </label>
+
+                    @foreach (var servicio in Model.Servicios)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="ServiciosSeleccionados"
+                                   value="@servicio.IdServicio"
+                                   id="servicio_@servicio.IdServicio" />
+
+                            <label class="form-check-label"
+                                   for="servicio_@servicio.IdServicio">
+                                @servicio.Nombre -
+                                @servicio.Precio.ToString("C")
+                            </label>
+                        </div>
+                    }
+
+                    @Html.ValidationMessageFor(
+                        m => m.ServiciosSeleccionados,
+                        "",
+                        new { @class = "text-danger" })
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a href="@Url.Action("Index", "Cobros")"
+                       class="btn btn-secondary">
+                        Regresar
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Guardar cobro
+                    </button>
+
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+<script>
+    window.addEventListener("load", function () {
+
+        // Obtener los elementos del formulario.
+        var listaClientes = document.getElementById("IdPersona");
+        var listaCasas = document.getElementById("IdCasa");
+
+        // Detectar cuando se selecciona un cliente.
+        listaClientes.addEventListener("change", function () {
+
+            var idPersona = this.value;
+
+            // Limpiar las casas anteriores.
+            listaCasas.innerHTML = "";
+
+            var opcionInicial = document.createElement("option");
+            opcionInicial.value = "";
+            opcionInicial.text = "Seleccione una casa";
+
+            listaCasas.appendChild(opcionInicial);
+
+            // Si no se seleccionó un cliente, terminar.
+            if (!idPersona) {
+                return;
+            }
+
+            // Consultar las casas del cliente seleccionado.
+            fetch('@Url.Action("ObtenerCasas", "Cobros")?idPersona=' + encodeURIComponent(idPersona))
+                .then(function (respuesta) {
+
+                    if (!respuesta.ok) {
+                        throw new Error("Error al consultar las casas.");
+                    }
+
+                    return respuesta.json();
+                })
+                .then(function (casas) {
+
+                    // Agregar las casas recibidas.
+                    casas.forEach(function (casa) {
+
+                        var opcion = document.createElement("option");
+
+                        opcion.value = casa.IdCasa;
+                        opcion.text = casa.NombreCasa;
+
+                        listaCasas.appendChild(opcion);
+                    });
+
+                })
+                .catch(function (error) {
+
+                    alert("No fue posible cargar las casas: " + error.message);
+
+                });
+
+        });
+
+    });
+</script>

@@ -136,11 +136,15 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Models\Casa.cs" />
+    <Compile Include="Models\CasaSeleccionableViewModel.cs" />
     <Compile Include="Models\Categoria.cs" />
     <Compile Include="Models\Cobro.cs" />
     <Compile Include="Models\CrearCobroViewModel.cs" />
+    <Compile Include="Models\EditarCobroViewModel.cs.cs" />
+    <Compile Include="Models\FiltroCobrosViewModel.cs" />
     <Compile Include="Models\LoginViewModel.cs" />
     <Compile Include="Models\Persona.cs" />
+    <Compile Include="Models\PersonaSeleccionableViewModel.cs" />
     <Compile Include="Models\Servicio.cs" />
     <Compile Include="Models\ServicioSeleccionableViewModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
@@ -202,6 +206,8 @@
     <Content Include="Views\Personas\Index.cshtml" />
     <Content Include="Views\Cobros\Index.cshtml" />
     <Content Include="Views\Login\Index.cshtml" />
+    <Content Include="Views\Cobros\Crear.cshtml" />
+    <Content Include="Views\Cobros\Editar.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
