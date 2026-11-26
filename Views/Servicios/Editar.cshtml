@@ -1,0 +1,84 @@
+﻿@model SistemaCondominiosMVC.Models.Servicio
+
+@{
+    ViewBag.Title = "Editar Servicio";
+}
+
+<h2>Editar Servicio</h2>
+
+<p>Modifique los datos permitidos del servicio.</p>
+
+@* Formulario principal para actualizar los datos. *@
+@using (Html.BeginForm("Editar", "Servicios", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.IdServicio)
+
+    <div class="form-group">
+        <label>Nombre del servicio</label>
+
+        @Html.TextBoxFor(m => m.Nombre, new { @class = "form-control", @readonly = "readonly" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Descripcion, "Descripción")
+
+        @Html.TextAreaFor(m => m.Descripcion, 3, 50, new { @class = "form-control", maxlength = "250" })
+
+        @Html.ValidationMessageFor(m => m.Descripcion, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.Precio, "Precio")
+
+        @Html.TextBoxFor(m => m.Precio, new
+        {
+            @class = "form-control",
+            type = "number",
+            min = "0.01",
+            step = "0.01"
+        })
+
+        @Html.ValidationMessageFor(m => m.Precio, "", new { @class = "text-danger" })
+    </div>
+
+    <div class="form-group">
+        @Html.LabelFor(m => m.IdCategoria, "Categoría")
+
+        @Html.DropDownListFor(
+                 m => m.IdCategoria,
+                 ViewBag.Categorias as SelectList,
+                 "Seleccione una categoría",
+                 new { @class = "form-control" }
+             )
+
+        @Html.ValidationMessageFor(m => m.IdCategoria, "", new { @class = "text-danger" })
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Guardar cambios
+    </button>
+
+    @Html.ActionLink(
+            "Regresar",
+            "Index",
+            "Servicios",
+            null,
+            new { @class = "btn btn-secondary" }
+        )
+}
+
+@* Formulario independiente para inactivar el servicio. *@
+<hr />
+
+@using (Html.BeginForm("Inactivar", "Servicios", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.Hidden("id", Model.IdServicio)
+
+    <button type="submit"
+            class="btn btn-danger"
+            onclick="return confirm('¿Está seguro de que desea inactivar este servicio?');">
+        Inactivar servicio
+    </button>
+}

@@ -7,6 +7,29 @@
 
 <h2>Listado de Casas</h2>
 
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["MensajeError"]
+    </div>
+}
+
+
+
+
+<p>
+    @Html.ActionLink("Crear Casa", "Crear", "Casas", null,
+                new { @class = "btn btn-primary" })
+</p>
+
 <p>
     Casas registradas en el sistema de condominios.
 </p>
@@ -22,7 +45,9 @@
             <th>Baños</th>
             <th>Precio</th>
             <th>Propietario</th>
-            <th>Email</th>
+            <th>Fecha de Construcción</th>
+            <th>Estado</th>
+            <th>Acciones</th>
         </tr>
     </thead>
 
@@ -43,7 +68,27 @@
                     @casa.ApellidoPropietario
                 </td>
 
-                <td>@casa.EmailPropietario</td>
+                <td>@casa.FechaConstruccion.ToString("dd/MM/yyyy")</td>
+
+                <td>
+                    @if (casa.Estado)
+                    {
+                        <span class="label label-success">Activa</span>
+                    }
+                    else
+                    {
+                        <span class="label label-default">Inactiva</span>
+                    }
+                </td>
+
+                <td>
+                    @if (casa.Estado)
+                    {
+                        @Html.ActionLink("Editar", "Editar", "Casas",
+                                      new { id = casa.IdCasa },
+                                      new { @class = "btn btn-warning btn-sm" })
+                    }
+                </td>
             </tr>
         }
 

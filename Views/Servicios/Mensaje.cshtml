@@ -1,0 +1,21 @@
+﻿@{
+    ViewBag.Title = ViewBag.Titulo ?? "Mensaje";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body text-center">
+
+            <h2>@ViewBag.Titulo</h2>
+
+            <div class="alert @(ViewBag.Tipo == "Error" ? "alert-danger" : "alert-success") mt-3">
+                @ViewBag.Mensaje
+            </div>
+
+            <a href="@Url.Action("Index", "Servicios")" class="btn btn-primary">
+                Regresar a Servicios
+            </a>
+
+        </div>
+    </div>
+</div>

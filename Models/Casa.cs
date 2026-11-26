@@ -1,4 +1,6 @@
 ﻿
+using System;
+
 namespace SistemaCondominiosMVC.Models
 {
     public class Casa
@@ -14,6 +16,11 @@ namespace SistemaCondominiosMVC.Models
         public int NumeroBanos { get; set; }
 
         public decimal Precio { get; set; }
+
+        public int IdPersona { get; set; }
+
+        public DateTime FechaConstruccion { get; set; }
+        public bool Estado { get; set; }
 
         public string NombrePropietario { get; set; }
 

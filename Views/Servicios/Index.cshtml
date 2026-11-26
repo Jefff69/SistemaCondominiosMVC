@@ -5,10 +5,38 @@
     ViewBag.Title = "Servicios";
 }
 
+
 <h2>Listado de Servicios</h2>
+
+
+@* Muestra mensajes de éxito y error de las operaciones. *@
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["MensajeError"]
+    </div>
+}
 
 <p>
     Servicios registrados en el sistema de condominios.
+</p>
+
+@* Permite acceder al formulario de registro. *@
+<p>
+    @Html.ActionLink(
+                "Registrar Servicio",
+                "Crear",
+                "Servicios",
+                null,
+                new { @class = "btn btn-success" }
+            )
 </p>
 
 <table class="table table-bordered table-striped">
@@ -21,6 +49,7 @@
             <th>Precio</th>
             <th>Categoría</th>
             <th>Estado</th>
+            <th>Acciones</th>
         </tr>
     </thead>
 
@@ -37,10 +66,25 @@
                     @servicio.Precio.ToString("C2", new System.Globalization.CultureInfo("es-CR"))
                 </td>
 
-                <td>@servicio.IdCategoria</td>
+                @* Muestra el nombre de la categoría. *@
+                <td>@servicio.NombreCategoria</td>
+
+                @* Indica si el servicio está activo o inactivo. *@
+                <td>
+                    @(servicio.Estado ? "Activa" : "Inactiva")
+                </td>
 
                 <td>
-                    @(servicio.Estado ? "Activo" : "Inactivo")
+                    @* Solo permite editar servicios activos. *@
+                    @if (servicio.Estado)
+                    {
+                        @Html.ActionLink(
+                                           "Editar",
+                                           "Editar",
+                                           new { id = servicio.IdServicio },
+                                           new { @class = "btn btn-primary btn-sm" }
+                                       )
+                    }
                 </td>
             </tr>
         }

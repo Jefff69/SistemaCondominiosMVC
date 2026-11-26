@@ -1,0 +1,99 @@
+﻿
+@model SistemaCondominiosMVC.Models.Casa
+
+@{
+    ViewBag.Title = "Registrar Casa";
+}
+
+<h2>Registrar Casa</h2>
+
+@Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+
+<hr />
+
+@using (Html.BeginForm("Crear", "Casas", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.NombreCasa, "Nombre de la casa", new { @class = "control-label" })
+            @Html.TextBoxFor(m => m.NombreCasa, new
+            {
+                @class = "form-control",
+                maxlength = "50",
+                required = "required"
+            })
+            @Html.ValidationMessageFor(m => m.NombreCasa, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.MetrosCuadrados, "Metros cuadrados", new { @class = "control-label" })
+            <input type="number"
+                   name="MetrosCuadrados"
+                   class="form-control"
+                   min="1"
+                   step="1"
+                   required />
+            @Html.ValidationMessageFor(m => m.MetrosCuadrados, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.NumeroHabitaciones, "Número de habitaciones", new { @class = "control-label" })
+            @Html.TextBoxFor(m => m.NumeroHabitaciones, new
+            {
+                @class = "form-control",
+                type = "number",
+                min = "1",
+                max = "8",
+                required = "required"
+            })
+            @Html.ValidationMessageFor(m => m.NumeroHabitaciones, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.NumeroBanos, "Número de baños", new { @class = "control-label" })
+            @Html.TextBoxFor(m => m.NumeroBanos, new
+            {
+                @class = "form-control",
+                type = "number",
+                min = "1",
+                max = "4",
+                required = "required"
+            })
+            @Html.ValidationMessageFor(m => m.NumeroBanos, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.Label("IdPersona", "Propietario", new { @class = "control-label" })
+            @Html.DropDownListFor(m => m.IdPersona,
+                               (IEnumerable<SelectListItem>)ViewBag.Propietarios,
+                               "Seleccione un propietario",
+                               new { @class = "form-control", required = "required" })
+            @Html.ValidationMessageFor(m => m.IdPersona, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.FechaConstruccion, "Fecha de construcción", new { @class = "control-label" })
+            @Html.TextBoxFor(m => m.FechaConstruccion, "{0:yyyy-MM-dd}", new
+            {
+                @class = "form-control",
+                type = "date",
+                required = "required"
+            })
+            @Html.ValidationMessageFor(m => m.FechaConstruccion, "", new { @class = "text-danger" })
+        </div>
+
+        <br />
+
+        <button type="submit" class="btn btn-primary">
+            Guardar
+        </button>
+
+        @Html.ActionLink("Regresar", "Index", "Casas", null,
+                      new { @class = "btn btn-default" })
+
+    </div>
+}

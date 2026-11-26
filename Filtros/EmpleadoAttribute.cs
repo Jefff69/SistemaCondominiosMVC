@@ -35,13 +35,13 @@ namespace SistemaCondominiosMVC.Filtros
             // Solo permitimos continuar si el indicador es verdadero.
             if (!(esEmpleado is bool) || !(bool)esEmpleado)
             {
-                // Un cliente no puede entrar a las funciones de gestión.
+                // Los clientes son redirigidos a consultar sus cobros.
                 filterContext.Result = new RedirectToRouteResult(
                     new RouteValueDictionary
                     {
-                        { "controller", "Home" },
-                        { "action", "Index" }
-                    });
+                { "controller", "Cobros" },
+                { "action", "Index" }
+                });
             }
         }
     }

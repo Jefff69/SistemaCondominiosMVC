@@ -208,6 +208,11 @@
     <Content Include="Views\Login\Index.cshtml" />
     <Content Include="Views\Cobros\Crear.cshtml" />
     <Content Include="Views\Cobros\Editar.cshtml" />
+    <Content Include="Views\Casas\Crear.cshtml" />
+    <Content Include="Views\Casas\Editar.cshtml" />
+    <Content Include="Views\Servicios\Crear.cshtml" />
+    <Content Include="Views\Servicios\Editar.cshtml" />
+    <Content Include="Views\Servicios\Mensaje.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
